@@ -5,11 +5,14 @@ import 'package:material_ui/material_ui.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:pixez/i18n.dart';
-import 'package:pixez/main.dart';
 import 'package:pixez/models/glance_illust_persist.dart';
 import 'package:pixez/page/history/history_store.dart';
+import 'package:pixez/page/novel/history/novel_history_store.dart';
+import 'package:pixez/store/book_tag_store.dart';
+import 'package:pixez/store/mute_store.dart';
+import 'package:pixez/store/tag_history_store.dart';
 
-class DataExportPage extends HookConsumerWidget {
+class DataExportPage extends ConsumerWidget {
   const DataExportPage({super.key});
 
   @override
@@ -59,7 +62,9 @@ class DataExportPage extends HookConsumerWidget {
           Icons.search,
           () async {
             try {
-              await tagHistoryStore.exportData(context);
+              await ref
+                  .read(tagHistoryStoreProvider.notifier)
+                  .exportData(context);
             } catch (e) {
               print(e);
               BotToast.showText(text: e.toString());
@@ -67,7 +72,7 @@ class DataExportPage extends HookConsumerWidget {
           },
           () async {
             try {
-              await tagHistoryStore.importData();
+              await ref.read(tagHistoryStoreProvider.notifier).importData();
             } catch (e) {
               print(e);
               BotToast.showText(text: e.toString());
@@ -81,7 +86,7 @@ class DataExportPage extends HookConsumerWidget {
           Icons.star_outline,
           () async {
             try {
-              await bookTagStore.exportData(context);
+              await ref.read(bookTagStoreProvider.notifier).exportData(context);
             } catch (e) {
               print(e);
               BotToast.showText(text: e.toString());
@@ -89,7 +94,7 @@ class DataExportPage extends HookConsumerWidget {
           },
           () async {
             try {
-              await bookTagStore.importData();
+              await ref.read(bookTagStoreProvider.notifier).importData();
             } catch (e) {
               print(e);
               BotToast.showText(text: e.toString());
@@ -127,8 +132,10 @@ class DataExportPage extends HookConsumerWidget {
           Icons.menu_book_outlined,
           () async {
             try {
-              await novelHistoryStore.fetch();
-              await novelHistoryStore.exportData(context);
+              await ref.read(novelHistoryStoreProvider.notifier).fetch();
+              await ref
+                  .read(novelHistoryStoreProvider.notifier)
+                  .exportData(context);
             } catch (e) {
               print(e);
               BotToast.showText(text: e.toString());
@@ -136,8 +143,8 @@ class DataExportPage extends HookConsumerWidget {
           },
           () async {
             try {
-              await novelHistoryStore.fetch();
-              await novelHistoryStore.importData();
+              await ref.read(novelHistoryStoreProvider.notifier).fetch();
+              await ref.read(novelHistoryStoreProvider.notifier).importData();
             } catch (e) {
               print(e);
               BotToast.showText(text: e.toString());
@@ -151,7 +158,7 @@ class DataExportPage extends HookConsumerWidget {
           Icons.block,
           () async {
             try {
-              await muteStore.export(context);
+              await ref.read(muteStoreProvider.notifier).export(context);
             } catch (e) {
               print(e);
               BotToast.showText(text: e.toString());
@@ -159,7 +166,7 @@ class DataExportPage extends HookConsumerWidget {
           },
           () async {
             try {
-              await muteStore.importFile();
+              await ref.read(muteStoreProvider.notifier).importFile();
             } catch (e) {
               print(e);
               BotToast.showText(text: e.toString());
