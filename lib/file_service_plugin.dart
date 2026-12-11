@@ -2,10 +2,10 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:file_picker/file_picker.dart';
-import 'package:flutter/services.dart' show MethodChannel;
+import 'package:pixez_saf/pixez_saf.dart';
 
 class FileServicePlugin {
-  static const _safChannel = MethodChannel('com.perol.dev/saf');
+  static final _safApi = SafApi();
 
   /// 弹窗选择文件并读取其二进制字节。
   ///
@@ -27,9 +27,7 @@ class FileServicePlugin {
     List<String>? allowedExtensions,
   }) async {
     if (Platform.isAndroid) {
-      return _safChannel.invokeMethod<Uint8List>('openFile', {
-        'type': mimeType,
-      });
+      return _safApi.openFile(mimeType);
     }
     final file = await FilePicker.pickFile(
       type: allowedExtensions == null ? FileType.any : FileType.custom,
@@ -52,12 +50,9 @@ class FileServicePlugin {
     String mimeType = 'application/octet-stream',
   }) async {
     if (Platform.isAndroid) {
-      final uri = await _safChannel.invokeMethod<String>('createFile', {
-        'name': fileName,
-        'mimeType': mimeType,
-      });
+      final uri = await _safApi.createFile(fileName, mimeType);
       if (uri == null) return false;
-      await _safChannel.invokeMethod('writeUri', {'uri': uri, 'data': data});
+      await _safApi.writeUri(uri, data);
       return true;
     }
 
